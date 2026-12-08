@@ -22,6 +22,7 @@
   "scripts": {
     "start": "cosmos",
     "build:site": "cosmos-export",
+    "vercel-build": "bun run build:site",
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "format": "biome format --write .",
