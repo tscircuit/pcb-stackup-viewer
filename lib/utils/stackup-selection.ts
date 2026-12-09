@@ -30,8 +30,8 @@ export const getStackupSelection = (
 /** Add keyboard interaction to the renderer's stable layer and via metadata. */
 export const enableStackupKeyboardSelection = (drawing: HTMLDivElement) => {
   drawing.querySelector("svg")?.setAttribute("role", "group")
-  for (const element of drawing.querySelectorAll(
-    "[data-stackup-layer-index], [data-pcb-via-ids]",
+  for (const element of Array.from(
+    drawing.querySelectorAll("[data-stackup-layer-index], [data-pcb-via-ids]"),
   )) {
     element.setAttribute("role", "button")
     element.setAttribute("tabindex", "0")
@@ -57,8 +57,10 @@ export const focusStackupSelection = ({
   drawing: HTMLDivElement
   selection: NonNullable<StackupSelection>
 }) => {
-  for (const element of drawing.querySelectorAll<SVGElement>(
-    "[data-stackup-layer-index], [data-pcb-via-ids]",
+  for (const element of Array.from(
+    drawing.querySelectorAll<SVGElement>(
+      "[data-stackup-layer-index], [data-pcb-via-ids]",
+    ),
   )) {
     const candidate = getStackupSelection(element)
     if (
