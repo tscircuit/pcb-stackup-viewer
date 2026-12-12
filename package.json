@@ -31,7 +31,7 @@
   "peerDependencies": {
     "react": "^18.2.0 || ^19.0.0",
     "circuit-json": "*",
-    "circuit-to-svg": ">=0.0.477"
+    "circuit-to-svg": ">=0.0.479"
   },
   "devDependencies": {
     "@biomejs/biome": "2.2.4",
@@ -40,8 +40,8 @@
     "@types/react": "^19.0.1",
     "@types/react-dom": "^19.0.2",
     "@vitejs/plugin-react": "^4.3.4",
-    "circuit-json": "^0.0.567",
-    "circuit-to-svg": "^0.0.477",
+    "circuit-json": "^0.0.569",
+    "circuit-to-svg": "^0.0.479",
     "jsdom": "^26.1.0",
     "react": "19.1.0",
     "react-cosmos": "^6.2.1",
