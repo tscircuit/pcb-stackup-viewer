@@ -1,19 +1,26 @@
-name: Bun Typecheck
+# Created using @tscircuit/plop (npm install -g @tscircuit/plop)
+name: Type Check
 
 on:
+  push:
+    branches: [main]
   pull_request:
-
-permissions:
-  contents: read
+    branches: [main]
 
 jobs:
-  typecheck:
+  type-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+
+      - name: Setup bun
+        uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
-      - run: bun install
-      - run: bun run typecheck
+
+      - name: Install dependencies
+        run: bun i
+
+      - name: Run type check
+        run: bunx tsc --noEmit

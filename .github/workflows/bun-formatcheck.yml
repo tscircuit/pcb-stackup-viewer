@@ -1,19 +1,26 @@
-name: Bun Format Check
+# Created using @tscircuit/plop (npm install -g @tscircuit/plop)
+name: Format Check
 
 on:
+  push:
+    branches: [main]
   pull_request:
-
-permissions:
-  contents: read
+    branches: [main]
 
 jobs:
-  formatcheck:
+  format-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+
+      - name: Setup bun
+        uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
-      - run: bun install
-      - run: bun run format:check
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Run format check
+        run: bun run format:check
