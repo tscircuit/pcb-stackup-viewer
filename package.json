@@ -1,6 +1,6 @@
 {
   "name": "@tscircuit/pcb-stackup-viewer",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "React viewer for PCB stackups in Circuit JSON",
   "type": "module",
   "module": "lib/index.ts",
