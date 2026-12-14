@@ -53,17 +53,6 @@ jobs:
           VERSION=$(node -p "require('./package.json').version")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Update RunFrame's stackup viewer
-        env:
-          GH_TOKEN: ${{ secrets.TSCIRCUIT_BOT_GITHUB_TOKEN }}
-          PACKAGE_VERSION: ${{ steps.package-version.outputs.version }}
-        run: |
-          gh workflow run update-package.yml \
-            --repo tscircuit/runframe \
-            --ref main \
-            -f package_names=@tscircuit/pcb-stackup-viewer \
-            -f stackup_viewer_version="$PACKAGE_VERSION"
-
       - name: Create version pull request
         id: create-pr
         uses: peter-evans/create-pull-request@v6
