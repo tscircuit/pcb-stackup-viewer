@@ -216,6 +216,41 @@ test("inspects layers and grouped vias, changes units, and preserves zoom during
   )
 })
 
+test("Fit recenters the drawing after tabbing to a zoomed-in via", async () => {
+  const { container, root, dom } = createViewerDom()
+  await render(<PcbStackupViewer circuitJson={fourLayerCircuitJson} />, root)
+  const viewport = getElement<HTMLElement>(
+    container,
+    '[aria-label="PCB stackup viewport"]',
+  )
+  const fit = getElement<HTMLElement>(
+    container,
+    '[aria-label="Stackup zoom"] button:nth-child(2)',
+  )
+  const fittedStyle = getDrawingStyle(container)
+  const via = getElement<SVGElement>(viewport, '[data-via-kind="buried"]')
+  for (const action of ["shortcut", "button"]) {
+    await click(getElement(container, '[aria-label="Zoom in"]'))
+    expect(getDrawingStyle(container)).not.toBe(fittedStyle)
+    via.focus()
+    // jsdom doesn't scroll focused descendants into view like a browser does.
+    viewport.scrollLeft = 40
+    viewport.scrollTop = 300
+    if (action === "shortcut") {
+      await act(async () => {
+        via.dispatchEvent(
+          new dom.window.KeyboardEvent("keydown", { key: "f", bubbles: true }),
+        )
+      })
+      expect(document.activeElement).toBe(via)
+    } else {
+      await click(fit)
+    }
+    expect(getDrawingStyle(container)).toBe(fittedStyle)
+    expect([viewport.scrollLeft, viewport.scrollTop]).toEqual([0, 0])
+  }
+})
+
 test("pans with the shared viewport hook and does not select a layer after dragging", async () => {
   const { container, root, dom } = createViewerDom()
   await render(<PcbStackupViewer circuitJson={fourLayerCircuitJson} />, root)

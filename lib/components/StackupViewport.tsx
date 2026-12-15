@@ -38,6 +38,10 @@ export const StackupViewport = ({
       !drawing.offsetHeight
     )
       return
+    // Tabbing to an offscreen layer or via can scroll even an overflow-hidden
+    // viewport. Fit positions the drawing relative to the unscrolled origin.
+    viewport.scrollLeft = 0
+    viewport.scrollTop = 0
     setTransform(
       getFitTransform({
         viewportWidth: viewport.clientWidth,
