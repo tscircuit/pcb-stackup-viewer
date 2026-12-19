@@ -424,3 +424,56 @@ test("preserves XML label characters safely when embedding SVG in HTML", async (
     container.querySelectorAll("image, script, [onload], [onerror]"),
   ).toHaveLength(0)
 })
+
+test("renders an alert instead of crashing when pcb_stackup has malformed layers", async () => {
+  const { container, root } = createViewerDom()
+  const malformedCircuit = fourLayerCircuitJson.map((element) =>
+    element.type === "pcb_stackup"
+      ? ({
+          type: "pcb_stackup",
+          pcb_stackup_id: element.pcb_stackup_id,
+          pcb_board_id: element.pcb_board_id,
+        } as unknown as CircuitJson[number])
+      : element,
+  )
+
+  await render(<PcbStackupViewer circuitJson={malformedCircuit} />, root)
+  expect(getElement(container, '[role="alert"]').textContent).toContain(
+    "Unable to render stackup",
+  )
+  expect(container.querySelector("svg")).toBeNull()
+})
+
+test("ignores viewport fit and zoom shortcuts when browser modifier keys are held", async () => {
+  const { container, root, dom } = createViewerDom()
+  await render(<PcbStackupViewer circuitJson={fourLayerCircuitJson} />, root)
+
+  await click(getElement(container, '[aria-label="Zoom in"]'))
+  const zoomedStyle = getDrawingStyle(container)
+  const viewport = getElement<HTMLElement>(
+    container,
+    '[aria-label="PCB stackup viewport"]',
+  )
+
+  for (const init of [
+    { key: "f", ctrlKey: true, bubbles: true },
+    { key: "f", metaKey: true, bubbles: true },
+    { key: "=", ctrlKey: true, bubbles: true },
+    { key: "+", metaKey: true, bubbles: true },
+    { key: "-", ctrlKey: true, bubbles: true },
+    { key: "-", altKey: true, bubbles: true },
+  ]) {
+    await act(async () => {
+      viewport.dispatchEvent(new dom.window.KeyboardEvent("keydown", init))
+    })
+    expect(getDrawingStyle(container)).toBe(zoomedStyle)
+  }
+
+  // Plain shortcuts without modifiers continue to work.
+  await act(async () => {
+    viewport.dispatchEvent(
+      new dom.window.KeyboardEvent("keydown", { key: "f", bubbles: true }),
+    )
+  })
+  expect(getDrawingStyle(container)).not.toBe(zoomedStyle)
+})

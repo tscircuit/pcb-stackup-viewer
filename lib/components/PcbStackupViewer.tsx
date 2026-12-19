@@ -156,16 +156,21 @@ const BoardStackup = ({
       return { error: error instanceof Error ? error.message : String(error) }
     }
   }, [circuitJson, pcbBoard.pcb_board_id, units, selection])
-  const copperLayerCount = pcbStackup.layers.filter(
-    (layer) => layer.layer_type === "copper",
+  const layers = Array.isArray(pcbStackup.layers) ? pcbStackup.layers : []
+  const copperLayerCount = layers.filter(
+    (layer) => layer?.layer_type === "copper",
   ).length
-  const totalThicknessMm = pcbStackup.layers.reduce<number | undefined>(
-    (sum, layer) =>
-      sum === undefined || layer.thickness === undefined
-        ? undefined
-        : sum + layer.thickness,
-    0,
-  )
+  const totalThicknessMm = layers.length
+    ? layers.reduce<number | undefined>(
+        (sum, layer) =>
+          sum === undefined ||
+          typeof layer?.thickness !== "number" ||
+          !Number.isFinite(layer.thickness)
+            ? undefined
+            : sum + layer.thickness,
+        0,
+      )
+    : undefined
 
   return (
     <>

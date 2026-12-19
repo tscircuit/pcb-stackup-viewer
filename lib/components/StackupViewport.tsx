@@ -91,6 +91,7 @@ export const StackupViewport = ({
             keyboardSelection.current = getStackupSelection(event.target)
             onSelect(null)
           }
+          if (event.ctrlKey || event.metaKey || event.altKey) return
           if (event.key.toLowerCase() === "f") fitStackup()
           if (event.key === "+" || event.key === "=")
             zoomStackup(1.2, viewportControls)
