@@ -14,17 +14,34 @@ export const getStackupSelection = (
   if (!(target instanceof Element)) return null
   const viaSpan = target.closest("[data-pcb-via-ids]")
   if (viaSpan) {
+    let parsedViaIds: unknown
+    try {
+      parsedViaIds = JSON.parse(
+        viaSpan.getAttribute("data-pcb-via-ids") ?? "[]",
+      )
+    } catch {
+      return null
+    }
+    if (
+      !Array.isArray(parsedViaIds) ||
+      !parsedViaIds.every((id): id is string => typeof id === "string")
+    ) {
+      return null
+    }
     return {
-      pcb_via_ids: JSON.parse(viaSpan.getAttribute("data-pcb-via-ids") ?? "[]"),
+      pcb_via_ids: parsedViaIds,
       from_layer: viaSpan.getAttribute("data-from-layer") ?? "",
       to_layer: viaSpan.getAttribute("data-to-layer") ?? "",
       via_kind: viaSpan.getAttribute("data-via-kind") ?? "",
     }
   }
   const layer = target.closest("[data-stackup-layer-index]")
-  return layer
-    ? { layerIndex: Number(layer.getAttribute("data-stackup-layer-index")) }
-    : null
+  if (!layer) return null
+  const rawLayerIndex = layer.getAttribute("data-stackup-layer-index")
+  if (rawLayerIndex === null || rawLayerIndex.trim() === "") return null
+  const layerIndex = Number(rawLayerIndex)
+  if (!Number.isInteger(layerIndex) || layerIndex < 0) return null
+  return { layerIndex }
 }
 
 /** Add keyboard interaction to the renderer's stable layer and via metadata. */
@@ -70,7 +87,11 @@ export const focusStackupSelection = ({
         candidate.layerIndex === selection.layerIndex) ||
         ("pcb_via_ids" in candidate &&
           "pcb_via_ids" in selection &&
-          candidate.pcb_via_ids[0] === selection.pcb_via_ids[0]))
+          candidate.pcb_via_ids.length > 0 &&
+          candidate.pcb_via_ids.length === selection.pcb_via_ids.length &&
+          candidate.pcb_via_ids.every(
+            (viaId, index) => viaId === selection.pcb_via_ids[index],
+          )))
     ) {
       element.focus()
       return
